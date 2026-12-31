@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef } from 'react';
+import { soundService } from '../../../infrastructure/audio/soundService';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState } from '../../hooks/useSceneState';
 
@@ -36,6 +37,7 @@ export function NavigationControls() {
       if (!isVisible || totalItems === 0) return;
 
       const nextIndex = (currentIndex + delta + totalItems) % totalItems;
+      soundService.playNavigate();
       if (isGallery) {
         setActiveGalleryIndex(nextIndex);
       } else {

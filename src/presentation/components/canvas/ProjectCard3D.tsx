@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { Project } from '../../../domain/entities/Project';
+import { soundService } from '../../../infrastructure/audio/soundService';
 import { THEME } from '../../../infrastructure/config/theme';
 import { useSceneState } from '../../hooks/useSceneState';
 
@@ -56,6 +57,7 @@ export function ProjectCard3D({
     document.body.style.cursor = 'pointer';
     setIsHovered(true);
     setHoveredId(project.id);
+    soundService.playHover();
   };
 
   const handlePointerOut = (e: ThreeEvent<PointerEvent>) => {
@@ -68,8 +70,10 @@ export function ProjectCard3D({
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (isActive) {
+      soundService.playSelect();
       onSelect(project);
     } else {
+      soundService.playNavigate();
       onFocus(index);
     }
   };

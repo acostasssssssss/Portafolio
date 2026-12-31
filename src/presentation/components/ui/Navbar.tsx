@@ -1,3 +1,8 @@
+import { Volume2, VolumeX } from 'lucide-react';
+import {
+  soundService,
+  useSoundMuted,
+} from '../../../infrastructure/audio/soundService';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState, type SceneSection } from '../../hooks/useSceneState';
 
@@ -16,8 +21,12 @@ const NAV_ITEMS: NavItem[] = [
 export function Navbar() {
   const { profile } = usePortfolio();
   const { activeSection, setActiveSection, closeModals } = useSceneState();
+  const isMuted = useSoundMuted();
 
   const handleNavigate = (section: SceneSection) => {
+    if (section !== activeSection) {
+      soundService.playNavigate();
+    }
     closeModals();
     setActiveSection(section);
   };
@@ -63,6 +72,19 @@ export function Navbar() {
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={soundService.toggleMute}
+            aria-label={isMuted ? 'Activar sonido' : 'Silenciar sonido'}
+            title={isMuted ? 'Activar sonido' : 'Silenciar sonido'}
+            className="ml-2 p-2 rounded-lg border border-white/10 bg-white/[0.03] hover:border-emerald-accent/40 text-ink-muted hover:text-ink transition-colors cursor-pointer"
+          >
+            {isMuted ? (
+              <VolumeX className="w-4 h-4" />
+            ) : (
+              <Volume2 className="w-4 h-4 text-emerald-accent" />
+            )}
+          </button>
         </nav>
       </div>
     </header>

@@ -3,6 +3,7 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { Milestone } from '../../../domain/entities/Milestone';
+import { soundService } from '../../../infrastructure/audio/soundService';
 import { THEME } from '../../../infrastructure/config/theme';
 import { useSceneState } from '../../hooks/useSceneState';
 
@@ -110,6 +111,7 @@ export function TimelineNode3D({
     document.body.style.cursor = 'pointer';
     setIsHovered(true);
     setHoveredId(milestone.id);
+    soundService.playHover();
   };
 
   const handlePointerOut = (e: ThreeEvent<PointerEvent>) => {
@@ -122,8 +124,10 @@ export function TimelineNode3D({
   const handleClick = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     if (isActive) {
+      soundService.playSelect();
       onSelect(milestone);
     } else {
+      soundService.playNavigate();
       onFocus(index);
     }
   };

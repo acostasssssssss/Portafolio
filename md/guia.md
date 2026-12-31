@@ -11,3 +11,5 @@ Paso 7 — Línea de Tiempo 3D: TimelineNode3D y TimelineSpiral con el recorrido
 Paso 8 — Interfaz 2D (HUD): Navbar, HeroOverlay, NavigationControls y Loader.
 
 Paso 9 — Modales y ensamblaje final: ProjectModal, MilestoneModal, MainLayout y HomePage con animaciones de Framer Motion.
+
+Micro-sonidos Web Audio API + Preloader Minimalista

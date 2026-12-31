@@ -1,6 +1,7 @@
 import { SceneCanvas } from './presentation/components/canvas/SceneCanvas';
 import { AboutOverlay } from './presentation/components/ui/AboutOverlay';
 import { ContactOverlay } from './presentation/components/ui/ContactOverlay';
+import { Loader } from './presentation/components/ui/Loader';
 import { MilestoneModal } from './presentation/components/ui/MilestoneModal';
 import { Navbar } from './presentation/components/ui/Navbar';
 import { NavigationControls } from './presentation/components/ui/NavigationControls';
@@ -16,6 +17,7 @@ export function App() {
       <NavigationControls />
       <ProjectModal />
       <MilestoneModal />
+      <Loader />
     </div>
   );
 }
