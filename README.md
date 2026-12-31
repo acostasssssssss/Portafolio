@@ -8,7 +8,7 @@ Portafolio web interactivo 3D diseñado con estética minimalista **Grafito & Es
 ![Three.js / R3F](https://img.shields.io/badge/Three.js%20%2F%20R3F-9.8-111716?style=flat-square&logo=threedotjs&logoColor=10B981)
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind%20CSS-4.3-111716?style=flat-square&logo=tailwindcss&logoColor=10B981)
 
-> 🔗 **Demo en vivo:** [Próximamente en Vercel](#)
+> 🔗 **Demo en vivo:** [portafolio-bice-rho.vercel.app](https://portafolio-bice-rho.vercel.app/)
 
 ---
 
