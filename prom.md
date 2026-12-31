@@ -1,62 +1,39 @@
-Actúa como un Senior Frontend Engineer especializado en React 19, Tailwind CSS v4, React Three Fiber y TypeScript.
+Actúa como un Senior Frontend Engineer y Technical Writer.
 
-Tu tarea actual es conectar todos los componentes de UI y Canvas 3D al hook `useLanguage()` (de `src/infrastructure/i18n/languageStore.ts`) y añadir el interruptor de idioma **ES / EN** en el `Navbar`.
+Tu tarea actual es crear/reemplazar el archivo `README.md` en la raíz del proyecto con documentación profesional, clara y concisa para el repositorio en GitHub del portafolio 3D de Carlos Andrés Acosta Yances.
 
-MODIFICA ÚNICAMENTE estos 8 archivos:
-1. `src/presentation/components/ui/Navbar.tsx`
-2. `src/presentation/components/ui/NavigationControls.tsx`
-3. `src/presentation/components/canvas/ProjectCard3D.tsx`
-4. `src/presentation/components/canvas/TimelineNode3D.tsx`
-5. `src/presentation/components/ui/ProjectModal.tsx`
-6. `src/presentation/components/ui/MilestoneModal.tsx`
-7. `src/presentation/components/ui/AboutOverlay.tsx`
-8. `src/presentation/components/ui/ContactOverlay.tsx`
+MODIFICA ÚNICAMENTE:
+1. `README.md`
 
-REGLA ESTRICTA: NO modifiques `translations.ts`, `languageStore.ts`, `portfolioData.ts` ni ningún otro archivo fuera de esos 8.
+REGLA ESTRICTA: NO modifiques ningún archivo dentro de `src/`, `public/` ni `index.html`. Inspecciona `package.json` y la estructura real de carpetas de `src/` antes de escribir para asegurar que las versiones, scripts y rutas coincidan exactamente con el proyecto.
 
-### 1. `src/presentation/components/ui/Navbar.tsx`
-- Importa `useLanguage` desde `src/infrastructure/i18n/languageStore`.
-- Usa `t.nav.projects`, `t.nav.experience`, `t.nav.about`, `t.nav.contact` para los 4 enlaces del menú.
-- Actualiza `aria-label` y `title` del botón de sonido usando `t.nav.unmuteSound` / `t.nav.muteSound`.
-- Agrega un botón compacto de idioma justo al lado izquierdo del botón de sonido:
-  - Estilo coherente y minimalista: `px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-emerald-accent/40 text-[10px] sm:text-xs font-mono tracking-wider text-ink transition-colors`.
-  - Muestra `ES` resaltado en `text-emerald-accent` cuando `locale === 'es'` y `EN` en `text-ink-muted` (o viceversa, por ejemplo: `ES / EN` con el activo en `text-emerald-accent font-semibold`, o un toggle compacto que muestre el idioma activo en esmeralda).
-  - En `onClick`, llama a `toggleLocale()` y reproduce `soundService.playNavigate()`.
-  - Asegúrate de que en pantallas `< 640px` los 4 enlaces + botón de idioma + botón de audio sigan cabiendo limpios en una sola fila (ajusta `gap-2 sm:gap-5` si es necesario).
+### Estructura del `README.md`
+Escribe el README en **español** (con terminología técnica estándar en inglés) siguiendo esta estructura sobria y moderna:
 
-### 2. `src/presentation/components/ui/NavigationControls.tsx`
-- Importa `useLanguage`.
-- Reemplaza los textos fijos por `t.controls.galleryHint`, `t.controls.timelineHint`, `t.controls.mobileHint`, `t.controls.prev` y `t.controls.next`.
+1. **Encabezado:**
+   - Título: `# Carlos Andrés Acosta Yances — 3D Interactive Portfolio`
+   - Subtítulo breve: Portafolio web interactivo 3D diseñado con estética minimalista **Grafito & Esmeralda**, construido con React, TypeScript, Three.js y Clean Architecture.
+   - Badges limpios de `shields.io` (React 19, TypeScript, Vite, Three.js / R3F, Tailwind CSS v4).
+   - Placeholder visible para el enlace en producción (`> 🔗 **Demo en vivo:** [Próximamente en Vercel](#)`).
 
-### 3. `src/presentation/components/canvas/ProjectCard3D.tsx`
-- Importa `useLanguage`.
-- Reemplaza `"EXPLORAR →"` y `"ENFOCAR →"` por `t.cards3d.explore` y `t.cards3d.focus`.
+2. **Características principales (lista concisa con viñetas):**
+   - **Galería 3D Interactiva (`Projects`):** Tarjetas flotantes 3D con navegación por teclado, scroll, botones y gestos táctiles (*swipe*) en móvil, junto a modales detallados multi-repositorio.
+   - **Curva de Experiencia 3D (`Experience`):** Línea de tiempo orgánica con pista de datos, pulsos luminosos, nodos *wireframe* anclados al suelo y tarjetas HUD emergentes (*pop-out*).
+   - **Spatial HUD (`About` & `Contact`):** Bento Grid translúcido con inclinación 3D reactiva al cursor (*3D Tilt*), estructura orbital 3D de fondo, copia de correo en 1 clic y descarga directa de CV.
+   - **Motor de Micro-sonidos (Web Audio API):** Síntesis de audio nativa sin archivos externos con control de silencio persistido en `localStorage`.
+   - **Soporte Bilingüe (`ES / EN`):** Sistema i18n reactivo sin librerías externas (`useSyncExternalStore`) sincronizado entre UI 2D, Canvas 3D y modales.
 
-### 4. `src/presentation/components/canvas/TimelineNode3D.tsx`
-- Importa `useLanguage`.
-- Reemplaza `"VER DETALLE →"` en la mini tarjeta HUD activa por `t.cards3d.viewDetail`.
+3. **Stack Tecnológico:**
+   - Tabla compacta agrupada por categoría (`Core`, `3D & Animación`, `Estilos & UI`, `Audio & Estado`).
 
-### 5. `src/presentation/components/ui/ProjectModal.tsx`
-- Importa `useLanguage` y `usePortfolio`.
-- Resuelve el proyecto activo en el idioma actual para evitar datos desactualizados si cambia el locale:
-  `const project = selectedProject ? (projects.find((p) => p.id === selectedProject.id) ?? selectedProject) : null;`
-- Usa `t.projectModal.architecture`, `t.projectModal.stack`, `t.projectModal.liveSite` y `t.projectModal.close` (en `aria-label` del botón cerrar).
+4. **Arquitectura del Proyecto (Clean Architecture):**
+   - Árbol de directorios real de `src/` (`domain/`, `application/`, `infrastructure/`, `presentation/`) explicando en 1 línea el rol de cada capa.
 
-### 6. `src/presentation/components/ui/MilestoneModal.tsx`
-- Importa `useLanguage` y `usePortfolio`.
-- Resuelve el hito activo en el idioma actual:
-  `const milestone = selectedMilestone ? (milestones.find((m) => m.id === selectedMilestone.id) ?? selectedMilestone) : null;`
-- Usa `t.milestoneModal.highlights`, `t.milestoneModal.technologies` y `t.milestoneModal.close`.
+5. **Instalación y Scripts locales:**
+   - Bloques de código listos para copiar (`git clone`, `npm install`, `npm run dev`, `npx tsc -p tsconfig.app.json --noEmit`, `npm run build`, `npm run preview`).
 
-### 7. `src/presentation/components/ui/AboutOverlay.tsx`
-- Importa `useLanguage`.
-- Reemplaza las etiquetas y botones fijos por `t.about.downloadCv`, `t.about.goToContact`, `t.about.techStack`, `t.about.education` y `t.about.languages`.
+6. **Despliegue:**
+   - Instrucción breve para desplegar en **Vercel** (Framework: Vite, Build: `npm run build`, Output: `dist`).
 
-### 8. `src/presentation/components/ui/ContactOverlay.tsx`
-- Importa `useLanguage`.
-- Reemplaza todos los textos fijos por `t.contact.title`, `t.contact.subtitle`, `t.contact.copy`, `t.contact.copied`, `t.contact.sendEmail`, `t.contact.downloadCv`, `t.contact.channels`, `t.contact.linkedinSub`, `t.contact.githubSub` y `t.contact.timezone`.
-
-### Verificación
-1. Ejecuta `npx tsc -p tsconfig.app.json --noEmit` para confirmar 0 errores de TypeScript.
-2. Ejecuta `npm run build` para confirmar que el bundle de producción compila limpio.
-Muéstrame un resumen breve de los cambios.
+7. **Contacto:**
+   - Enlaces directos a GitHub (`https://github.com/acostasssssssss`), LinkedIn y correo (`acostayancescarlosandres6@gmail.com`) extraídos de `portfolioData.ts`.
