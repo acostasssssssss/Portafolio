@@ -1,51 +1,47 @@
-Actúa como un Senior Creative Frontend Developer especializado en React 19, TypeScript, Web Audio API, Framer Motion y Tailwind CSS v4 aplicando Clean Architecture.
+Actúa como un Senior Creative Frontend Developer especializado en React 19, Tailwind CSS v4, React Three Fiber y TypeScript.
 
-Tu tarea actual es implementar un sistema de micro-sonidos suaves para la navegación y un preloader minimalista de entrada, manteniendo la estética Grafito & Esmeralda.
+Tu tarea actual es aplicar el pulido final de producción: favicon propio, metadatos SEO/Open Graph para compartir en LinkedIn/WhatsApp y optimización responsive + gestos táctiles (swipe) para dispositivos móviles.
 
-CREA / MODIFICA ÚNICAMENTE estos archivos:
-1. `src/infrastructure/audio/soundService.ts` (nuevo archivo)
-2. `src/presentation/components/ui/Loader.tsx` (nuevo archivo)
+CREA / MODIFICA ÚNICAMENTE estos 5 archivos:
+1. `public/favicon.svg` (nuevo archivo)
+2. `index.html`
 3. `src/presentation/components/ui/Navbar.tsx`
 4. `src/presentation/components/ui/NavigationControls.tsx`
-5. `src/presentation/components/canvas/ProjectCard3D.tsx`
-6. `src/presentation/components/canvas/TimelineNode3D.tsx`
-7. `src/App.tsx`
+5. `src/presentation/components/canvas/CameraRig.tsx`
 
-REGLA ESTRICTA: NO modifiques ningún otro archivo fuera de esos 7.
+REGLA ESTRICTA: NO modifiques ningún otro archivo fuera de esos 5.
 
-### 1. `src/infrastructure/audio/soundService.ts`
-Crea un servicio singleton ligero basado en la **Web Audio API** nativa (cero archivos `.mp3`, cero librerías externas):
-- Manejo seguro de `AudioContext` (lazy init al primer uso, llamando `ctx.resume()` si está `'suspended'`, y fallando silenciosamente dentro de `try/catch` si el navegador bloquea el audio antes de la primera interacción).
-- Estado `muted` persistido en `localStorage` bajo la clave `'portfolio_sound_muted'` (por defecto `false`), con suscripción reactiva (`subscribe(listener)`, `getMutedSnapshot()`) para poder usarlo con `useSyncExternalStore` desde React.
-- Throttle interno de `65ms` en `playHover()` para evitar saturación al pasar el mouse rápido por varias tarjetas.
-- Métodos sintetizados con envolventes exponenciales suaves (sin clics bruscos al inicio ni al final):
-  - `playHover()`: tono sinusoidal ultra-sutil y breve (`680Hz → 820Hz`, duración `35ms`, ganancia máxima `0.025`).
-  - `playNavigate()`: pulso suave de transición (`260Hz → 190Hz`, tipo `'sine'`, duración `75ms`, ganancia máxima `0.055`).
-  - `playSelect()`: micro-acorde ascendente limpio de confirmación (dos notas cortas `'sine'` en `440Hz` y `660Hz` separadas por `35ms`, duración total `130ms`, ganancia máxima `0.05`).
-  - `toggleMute()`: alterna `muted`, guarda en `localStorage`, notifica suscriptores y si se acaba de activar el sonido reproduce `playHover()` como confirmación táctil.
-- Exporta `soundService` y un hook pequeño `useSoundMuted()` usando `useSyncExternalStore`.
+### 1. `public/favicon.svg`
+- Crea un SVG limpio (`viewBox="0 0 64 64"`) minimalista en Grafito & Esmeralda:
+  - Fondo redondeado (`rx="14"`) en `#0B0F0E` con borde fino (`stroke="#10B981"`, `stroke-opacity="0.45"`, `stroke-width="2"`).
+  - Monograma tipográfico centrado `"CA"` en fuente sans-serif bold (`fill="#F3F7F5"`) con un pequeño punto de acento esmeralda (`fill="#10B981"`) en la esquina inferior derecha del monograma.
 
-### 2. `src/presentation/components/ui/Loader.tsx`
-- Cortina de entrada minimalista (`fixed inset-0 z-50 bg-graphite flex flex-col items-center justify-center`) usando `AnimatePresence` y `motion.div` de `framer-motion`.
-- Contenido centrado y sobrio:
-  - Monograma / etiqueta superior: `"CA // PORTFOLIO"` en `text-xs tracking-[0.28em] uppercase text-ink-muted`.
-  - Barra de progreso ultra-fina (`w-44 h-[2px] bg-white/10 rounded-full overflow-hidden mt-4`) con un relleno animado en `bg-emerald-accent` que va de `scaleX: 0` a `scaleX: 1` en `0.75s` (`ease: [0.22, 1, 0.36, 1]`).
-- Se oculta automáticamente tras `850ms` con un fade-out suave (`duration: 0.45`, limpiando el `setTimeout` en el cleanup del `useEffect`) sin bloquear nunca el canvas después de salir.
+### 2. `index.html`
+- Configura `<html lang="es">` y `<title>Carlos Andrés Acosta Yances — Backend & Full-Stack Engineer</title>`.
+- Reemplaza el favicon por `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`.
+- Agrega etiquetas meta de producción:
+  - `name="theme-color" content="#0B0F0E"`
+  - `name="description" content="Portafolio interactivo 3D de Carlos Andrés Acosta Yances. Ingeniero de Sistemas especializado en Python (FastAPI), React, TypeScript, PostgreSQL y arquitectura SaaS."`
+  - Open Graph (`og:type="website"`, `og:title`, `og:description`, `og:locale="es_CO"`) y Twitter Card (`twitter:card="summary_large_image"`, `twitter:title`, `twitter:description`).
 
 ### 3. `src/presentation/components/ui/Navbar.tsx`
-- Importa `soundService` y `useSoundMuted` desde `src/infrastructure/audio/soundService`, e iconos `Volume2` y `VolumeX` desde `lucide-react`.
-- Al hacer clic en cualquier sección del menú (o en el nombre para volver a `'gallery'`), llama a `soundService.playNavigate()` si la sección cambia.
-- Agrega un botón discreto al final derecho del menú (`ml-2 p-2 rounded-lg border border-white/10 bg-white/[0.03] hover:border-emerald-accent/40 text-ink-muted hover:text-ink transition-colors`, con `aria-label` y `title` indicando `"Silenciar sonido"` / `"Activar sonido"`) que llame a `soundService.toggleMute()` y muestre `Volume2` (en `text-emerald-accent`) o `VolumeX`.
+- Mejora la adaptación en móviles estrechos (`< 640px`) sin romper la vista desktop:
+  - En pantallas `< sm`, muestra `profile.shortName.toUpperCase()` (`sm:hidden`) y en `>= sm` mantiene `profile.fullName.toUpperCase()` (`hidden sm:inline`), ocultando el subtítulo `profile.role` en `< md` (`hidden md:block`) para evitar desbordamientos.
+  - En el menú de navegación, usa un espaciado adaptable (`gap-3 sm:gap-6`) y tamaño `text-[10px] sm:text-xs tracking-[0.12em] sm:tracking-[0.16em]` para que los 4 enlaces y el botón de audio quepan en una sola línea limpia en cualquier móvil.
 
 ### 4. `src/presentation/components/ui/NavigationControls.tsx`
-- Llama a `soundService.playNavigate()` cuando el usuario cambia de proyecto o hito (ya sea con los botones `PREV` / `NEXT`, flechas de teclado o rueda del mouse).
+- Oculta la pista de texto `"SCROLL O FLECHAS..."` en pantallas muy pequeñas (`hidden sm:block`) o cámbiala en móvil por `"DESLIZA · EXPLORA"` para no chocar con los botones `PREV / NEXT`.
+- Agrega soporte de **gesto táctil horizontal (swipe)** en un `useEffect` escuchando `touchstart` y `touchend` sobre `window`:
+  - Ignora el gesto si hay un modal abierto (`selectedProject || selectedMilestone`) o si el movimiento vertical es mayor que el horizontal.
+  - Si el desplazamiento horizontal supera `45px`: swipe hacia la izquierda avanza (`next`) y hacia la derecha retrocede (`prev`), reproduciendo `soundService.playNavigate()`.
+  - Limpia los listeners correctamente en el cleanup.
 
-### 5. `src/presentation/components/canvas/ProjectCard3D.tsx` y `TimelineNode3D.tsx`
-- En `onPointerOver`: llama a `soundService.playHover()`.
-- En `onClick`: llama a `soundService.playSelect()` cuando `isActive` (abre el modal) y `soundService.playNavigate()` cuando está inactivo (enfoca la tarjeta/nodo).
-
-### 6. `src/App.tsx`
-- Importa y renderiza `<Loader />` dentro del contenedor principal.
+### 5. `src/presentation/components/canvas/CameraRig.tsx`
+- Aprovecha el cálculo de `aspect = size.width / Math.max(size.height, 1)` que ya existe para hacer responsive también el encuadre de `'gallery'` y `'hero'`:
+  - En pantallas móviles verticales (`aspect < 0.85`), aleja `z` de la cámara en `'gallery'` (por ejemplo, de `-4.6` a `-2.0`, manteniendo el `target` en `[0, 0, -9.2]`) para que las tarjetas 3D quepan completas sin cortarse a los lados.
+  - En `'timeline'`, añade el tramo para pantallas verticales (`aspect < 0.85 ? 12.6 : aspect < 1.35 ? 10.2 : aspect < 1.6 ? 9.1 : 8.35`) para que la curva de aprendizaje también sea legible en celular.
 
 ### Verificación
-Ejecuta `npx tsc -p tsconfig.app.json --noEmit` para confirmar 0 errores y muéstrame un resumen breve de los cambios.
+1. Ejecuta `npx tsc -p tsconfig.app.json --noEmit` para confirmar 0 errores de tipos.
+2. Ejecuta `npm run build` para verificar que el bundle de producción compila limpio y sin errores.
+Muéstrame un resumen breve del resultado.

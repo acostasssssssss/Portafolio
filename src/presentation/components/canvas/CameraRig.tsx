@@ -57,13 +57,20 @@ export function CameraRig() {
     let targetLookAt: readonly [number, number, number];
     let duration = 1.35;
     let ease = 'power3.inOut';
+    const aspect = size.width / Math.max(size.height, 1);
 
     if (activeSection === 'timeline') {
       const [nx, ny] = getTimelineNodeWorldPosition(activeTimelineIndex);
       const dx = nx - TIMELINE_ORIGIN[0];
       const dy = ny - TIMELINE_ORIGIN[1];
-      const aspect = size.width / Math.max(size.height, 1);
-      const responsiveZ = aspect < 1.35 ? 10.2 : aspect < 1.6 ? 9.1 : 8.35;
+      const responsiveZ =
+        aspect < 0.85
+          ? 12.6
+          : aspect < 1.35
+            ? 10.2
+            : aspect < 1.6
+              ? 9.1
+              : 8.35;
 
       targetPos = [
         TIMELINE_ORIGIN[0] + dx * 0.22,
@@ -77,6 +84,14 @@ export function CameraRig() {
       ];
       duration = 0.9;
       ease = 'power2.out';
+    } else if (activeSection === 'gallery' || activeSection === 'hero') {
+      const preset = CAMERA_PRESETS[activeSection];
+      const mobileZ = activeSection === 'gallery' ? -2.0 : -0.8;
+      targetPos =
+        aspect < 0.85
+          ? [preset.position[0], preset.position[1], mobileZ]
+          : preset.position;
+      targetLookAt = preset.target;
     } else {
       const preset = CAMERA_PRESETS[activeSection];
       targetPos = preset.position;

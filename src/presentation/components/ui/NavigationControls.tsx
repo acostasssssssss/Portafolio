@@ -5,6 +5,7 @@ import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState } from '../../hooks/useSceneState';
 
 const WHEEL_COOLDOWN_MS = 350;
+const SWIPE_THRESHOLD_PX = 45;
 
 function formatCounter(value: number): string {
   return String(value).padStart(2, '0');
@@ -85,9 +86,35 @@ export function NavigationControls() {
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('wheel', handleWheel, { passive: true });
 
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    };
+
+    const handleTouchEnd = (event: TouchEvent) => {
+      if (event.changedTouches.length !== 1) return;
+      const dx = event.changedTouches[0].clientX - touchStartX;
+      const dy = event.changedTouches[0].clientY - touchStartY;
+
+      if (Math.abs(dy) >= Math.abs(dx) || Math.abs(dx) <= SWIPE_THRESHOLD_PX) {
+        return;
+      }
+
+      navigate(dx < 0 ? 1 : -1);
+    };
+
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    window.addEventListener('touchend', handleTouchEnd, { passive: true });
+
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchstart', handleTouchStart);
+      window.removeEventListener('touchend', handleTouchEnd);
     };
   }, [isModalOpen, isVisible, navigate]);
 
@@ -101,9 +128,14 @@ export function NavigationControls() {
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-30 px-6 md:px-10 pb-6 pointer-events-none flex items-end justify-between gap-4">
-      <p className="text-[11px] tracking-[0.14em] uppercase text-ink-muted">
-        {hintText}
-      </p>
+      <div>
+        <p className="hidden sm:block text-[11px] tracking-[0.14em] uppercase text-ink-muted">
+          {hintText}
+        </p>
+        <p className="sm:hidden text-[10px] tracking-[0.14em] uppercase text-ink-muted">
+          DESLIZA · EXPLORA
+        </p>
+      </div>
 
       <div className="pointer-events-auto flex flex-col items-end gap-2">
         <div className="flex items-baseline gap-1.5 font-mono">

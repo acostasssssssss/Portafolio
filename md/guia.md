@@ -13,3 +13,4 @@ Paso 8 — Interfaz 2D (HUD): Navbar, HeroOverlay, NavigationControls y Loader.
 Paso 9 — Modales y ensamblaje final: ProjectModal, MilestoneModal, MainLayout y HomePage con animaciones de Framer Motion.
 
 Micro-sonidos Web Audio API + Preloader Minimalista
+Favicon, Open Graph y Responsive Móvil
