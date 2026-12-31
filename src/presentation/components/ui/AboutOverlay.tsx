@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Download, Globe, GraduationCap, MapPin } from 'lucide-react';
+import { Download, Globe, GraduationCap, MapPin } from 'lucide-react';
 import { useRef, type MouseEvent, type ReactNode } from 'react';
+import { useLanguage } from '../../../infrastructure/i18n/languageStore';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState } from '../../hooks/useSceneState';
 
@@ -67,6 +68,7 @@ function SpatialCard({ children, className = '' }: SpatialCardProps) {
 export function AboutOverlay() {
   const { profile } = usePortfolio();
   const { activeSection, setActiveSection } = useSceneState();
+  const { t } = useLanguage();
 
   return (
     <AnimatePresence>
@@ -115,7 +117,7 @@ export function AboutOverlay() {
                   className="inline-flex items-center gap-2 py-2 px-4 rounded-lg text-xs font-semibold bg-emerald-accent text-graphite hover:bg-emerald-soft transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Descargar CV</span>
+                  <span>{t.about.downloadCv}</span>
                 </a>
 
                 <button
@@ -123,8 +125,7 @@ export function AboutOverlay() {
                   onClick={() => setActiveSection('contact')}
                   className="inline-flex items-center gap-1.5 py-2 px-4 rounded-lg text-xs font-medium text-ink bg-white/5 border border-white/10 hover:bg-white/10 hover:border-emerald-accent/40 transition-colors cursor-pointer"
                 >
-                  <span>Ir a Contacto</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-emerald-soft" />
+                  <span>{t.about.goToContact}</span>
                 </button>
               </div>
             </SpatialCard>
@@ -151,7 +152,7 @@ export function AboutOverlay() {
             {/* Bloque Stack Técnico */}
             <SpatialCard className="md:col-span-8">
               <h2 className="text-xs font-mono tracking-[0.16em] uppercase text-emerald-accent">
-                STACK TÉCNICO
+                {t.about.techStack}
               </h2>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2.5">
@@ -180,7 +181,7 @@ export function AboutOverlay() {
               <div className="space-y-2.5">
                 <h2 className="text-xs font-mono tracking-[0.16em] uppercase text-emerald-accent flex items-center gap-1.5">
                   <GraduationCap className="w-3.5 h-3.5" />
-                  <span>FORMACIÓN</span>
+                  <span>{t.about.education}</span>
                 </h2>
 
                 <div>
@@ -214,7 +215,7 @@ export function AboutOverlay() {
                 <div className="pt-2.5 border-t border-white/10">
                   <div className="flex items-center gap-1.5 text-[11px] font-mono tracking-[0.14em] uppercase text-ink-muted mb-1.5">
                     <Globe className="w-3 h-3 text-emerald-accent" />
-                    <span>Idiomas</span>
+                    <span>{t.about.languages}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {profile.languages.map((lang) => (

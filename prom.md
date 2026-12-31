@@ -1,47 +1,62 @@
-Actúa como un Senior Creative Frontend Developer especializado en React 19, Tailwind CSS v4, React Three Fiber y TypeScript.
+Actúa como un Senior Frontend Engineer especializado en React 19, Tailwind CSS v4, React Three Fiber y TypeScript.
 
-Tu tarea actual es aplicar el pulido final de producción: favicon propio, metadatos SEO/Open Graph para compartir en LinkedIn/WhatsApp y optimización responsive + gestos táctiles (swipe) para dispositivos móviles.
+Tu tarea actual es conectar todos los componentes de UI y Canvas 3D al hook `useLanguage()` (de `src/infrastructure/i18n/languageStore.ts`) y añadir el interruptor de idioma **ES / EN** en el `Navbar`.
 
-CREA / MODIFICA ÚNICAMENTE estos 5 archivos:
-1. `public/favicon.svg` (nuevo archivo)
-2. `index.html`
-3. `src/presentation/components/ui/Navbar.tsx`
-4. `src/presentation/components/ui/NavigationControls.tsx`
-5. `src/presentation/components/canvas/CameraRig.tsx`
+MODIFICA ÚNICAMENTE estos 8 archivos:
+1. `src/presentation/components/ui/Navbar.tsx`
+2. `src/presentation/components/ui/NavigationControls.tsx`
+3. `src/presentation/components/canvas/ProjectCard3D.tsx`
+4. `src/presentation/components/canvas/TimelineNode3D.tsx`
+5. `src/presentation/components/ui/ProjectModal.tsx`
+6. `src/presentation/components/ui/MilestoneModal.tsx`
+7. `src/presentation/components/ui/AboutOverlay.tsx`
+8. `src/presentation/components/ui/ContactOverlay.tsx`
 
-REGLA ESTRICTA: NO modifiques ningún otro archivo fuera de esos 5.
+REGLA ESTRICTA: NO modifiques `translations.ts`, `languageStore.ts`, `portfolioData.ts` ni ningún otro archivo fuera de esos 8.
 
-### 1. `public/favicon.svg`
-- Crea un SVG limpio (`viewBox="0 0 64 64"`) minimalista en Grafito & Esmeralda:
-  - Fondo redondeado (`rx="14"`) en `#0B0F0E` con borde fino (`stroke="#10B981"`, `stroke-opacity="0.45"`, `stroke-width="2"`).
-  - Monograma tipográfico centrado `"CA"` en fuente sans-serif bold (`fill="#F3F7F5"`) con un pequeño punto de acento esmeralda (`fill="#10B981"`) en la esquina inferior derecha del monograma.
+### 1. `src/presentation/components/ui/Navbar.tsx`
+- Importa `useLanguage` desde `src/infrastructure/i18n/languageStore`.
+- Usa `t.nav.projects`, `t.nav.experience`, `t.nav.about`, `t.nav.contact` para los 4 enlaces del menú.
+- Actualiza `aria-label` y `title` del botón de sonido usando `t.nav.unmuteSound` / `t.nav.muteSound`.
+- Agrega un botón compacto de idioma justo al lado izquierdo del botón de sonido:
+  - Estilo coherente y minimalista: `px-2 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:border-emerald-accent/40 text-[10px] sm:text-xs font-mono tracking-wider text-ink transition-colors`.
+  - Muestra `ES` resaltado en `text-emerald-accent` cuando `locale === 'es'` y `EN` en `text-ink-muted` (o viceversa, por ejemplo: `ES / EN` con el activo en `text-emerald-accent font-semibold`, o un toggle compacto que muestre el idioma activo en esmeralda).
+  - En `onClick`, llama a `toggleLocale()` y reproduce `soundService.playNavigate()`.
+  - Asegúrate de que en pantallas `< 640px` los 4 enlaces + botón de idioma + botón de audio sigan cabiendo limpios en una sola fila (ajusta `gap-2 sm:gap-5` si es necesario).
 
-### 2. `index.html`
-- Configura `<html lang="es">` y `<title>Carlos Andrés Acosta Yances — Backend & Full-Stack Engineer</title>`.
-- Reemplaza el favicon por `<link rel="icon" type="image/svg+xml" href="/favicon.svg" />`.
-- Agrega etiquetas meta de producción:
-  - `name="theme-color" content="#0B0F0E"`
-  - `name="description" content="Portafolio interactivo 3D de Carlos Andrés Acosta Yances. Ingeniero de Sistemas especializado en Python (FastAPI), React, TypeScript, PostgreSQL y arquitectura SaaS."`
-  - Open Graph (`og:type="website"`, `og:title`, `og:description`, `og:locale="es_CO"`) y Twitter Card (`twitter:card="summary_large_image"`, `twitter:title`, `twitter:description`).
+### 2. `src/presentation/components/ui/NavigationControls.tsx`
+- Importa `useLanguage`.
+- Reemplaza los textos fijos por `t.controls.galleryHint`, `t.controls.timelineHint`, `t.controls.mobileHint`, `t.controls.prev` y `t.controls.next`.
 
-### 3. `src/presentation/components/ui/Navbar.tsx`
-- Mejora la adaptación en móviles estrechos (`< 640px`) sin romper la vista desktop:
-  - En pantallas `< sm`, muestra `profile.shortName.toUpperCase()` (`sm:hidden`) y en `>= sm` mantiene `profile.fullName.toUpperCase()` (`hidden sm:inline`), ocultando el subtítulo `profile.role` en `< md` (`hidden md:block`) para evitar desbordamientos.
-  - En el menú de navegación, usa un espaciado adaptable (`gap-3 sm:gap-6`) y tamaño `text-[10px] sm:text-xs tracking-[0.12em] sm:tracking-[0.16em]` para que los 4 enlaces y el botón de audio quepan en una sola línea limpia en cualquier móvil.
+### 3. `src/presentation/components/canvas/ProjectCard3D.tsx`
+- Importa `useLanguage`.
+- Reemplaza `"EXPLORAR →"` y `"ENFOCAR →"` por `t.cards3d.explore` y `t.cards3d.focus`.
 
-### 4. `src/presentation/components/ui/NavigationControls.tsx`
-- Oculta la pista de texto `"SCROLL O FLECHAS..."` en pantallas muy pequeñas (`hidden sm:block`) o cámbiala en móvil por `"DESLIZA · EXPLORA"` para no chocar con los botones `PREV / NEXT`.
-- Agrega soporte de **gesto táctil horizontal (swipe)** en un `useEffect` escuchando `touchstart` y `touchend` sobre `window`:
-  - Ignora el gesto si hay un modal abierto (`selectedProject || selectedMilestone`) o si el movimiento vertical es mayor que el horizontal.
-  - Si el desplazamiento horizontal supera `45px`: swipe hacia la izquierda avanza (`next`) y hacia la derecha retrocede (`prev`), reproduciendo `soundService.playNavigate()`.
-  - Limpia los listeners correctamente en el cleanup.
+### 4. `src/presentation/components/canvas/TimelineNode3D.tsx`
+- Importa `useLanguage`.
+- Reemplaza `"VER DETALLE →"` en la mini tarjeta HUD activa por `t.cards3d.viewDetail`.
 
-### 5. `src/presentation/components/canvas/CameraRig.tsx`
-- Aprovecha el cálculo de `aspect = size.width / Math.max(size.height, 1)` que ya existe para hacer responsive también el encuadre de `'gallery'` y `'hero'`:
-  - En pantallas móviles verticales (`aspect < 0.85`), aleja `z` de la cámara en `'gallery'` (por ejemplo, de `-4.6` a `-2.0`, manteniendo el `target` en `[0, 0, -9.2]`) para que las tarjetas 3D quepan completas sin cortarse a los lados.
-  - En `'timeline'`, añade el tramo para pantallas verticales (`aspect < 0.85 ? 12.6 : aspect < 1.35 ? 10.2 : aspect < 1.6 ? 9.1 : 8.35`) para que la curva de aprendizaje también sea legible en celular.
+### 5. `src/presentation/components/ui/ProjectModal.tsx`
+- Importa `useLanguage` y `usePortfolio`.
+- Resuelve el proyecto activo en el idioma actual para evitar datos desactualizados si cambia el locale:
+  `const project = selectedProject ? (projects.find((p) => p.id === selectedProject.id) ?? selectedProject) : null;`
+- Usa `t.projectModal.architecture`, `t.projectModal.stack`, `t.projectModal.liveSite` y `t.projectModal.close` (en `aria-label` del botón cerrar).
+
+### 6. `src/presentation/components/ui/MilestoneModal.tsx`
+- Importa `useLanguage` y `usePortfolio`.
+- Resuelve el hito activo en el idioma actual:
+  `const milestone = selectedMilestone ? (milestones.find((m) => m.id === selectedMilestone.id) ?? selectedMilestone) : null;`
+- Usa `t.milestoneModal.highlights`, `t.milestoneModal.technologies` y `t.milestoneModal.close`.
+
+### 7. `src/presentation/components/ui/AboutOverlay.tsx`
+- Importa `useLanguage`.
+- Reemplaza las etiquetas y botones fijos por `t.about.downloadCv`, `t.about.goToContact`, `t.about.techStack`, `t.about.education` y `t.about.languages`.
+
+### 8. `src/presentation/components/ui/ContactOverlay.tsx`
+- Importa `useLanguage`.
+- Reemplaza todos los textos fijos por `t.contact.title`, `t.contact.subtitle`, `t.contact.copy`, `t.contact.copied`, `t.contact.sendEmail`, `t.contact.downloadCv`, `t.contact.channels`, `t.contact.linkedinSub`, `t.contact.githubSub` y `t.contact.timezone`.
 
 ### Verificación
-1. Ejecuta `npx tsc -p tsconfig.app.json --noEmit` para confirmar 0 errores de tipos.
-2. Ejecuta `npm run build` para verificar que el bundle de producción compila limpio y sin errores.
-Muéstrame un resumen breve del resultado.
+1. Ejecuta `npx tsc -p tsconfig.app.json --noEmit` para confirmar 0 errores de TypeScript.
+2. Ejecuta `npm run build` para confirmar que el bundle de producción compila limpio.
+Muéstrame un resumen breve de los cambios.

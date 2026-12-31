@@ -8,6 +8,8 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useLanguage } from '../../../infrastructure/i18n/languageStore';
+import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState } from '../../hooks/useSceneState';
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -30,14 +32,20 @@ function GitHubIcon({ className }: { className?: string }) {
 
 export function ProjectModal() {
   const { selectedProject, closeModals } = useSceneState();
+  const { projects } = usePortfolio();
+  const { t } = useLanguage();
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+
+  const project = selectedProject
+    ? (projects.find((p) => p.id === selectedProject.id) ?? selectedProject)
+    : null;
 
   useEffect(() => {
     setActiveImageIndex(0);
-  }, [selectedProject?.id]);
+  }, [project?.id]);
 
   useEffect(() => {
-    if (!selectedProject) return;
+    if (!project) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -49,9 +57,9 @@ export function ProjectModal() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [selectedProject, closeModals]);
+  }, [project, closeModals]);
 
-  const images = selectedProject?.images ?? [];
+  const images = project?.images ?? [];
   const safeImageIndex =
     images.length > 0 ? activeImageIndex % images.length : 0;
   const activeImage = images[safeImageIndex];
@@ -68,7 +76,7 @@ export function ProjectModal() {
 
   return (
     <AnimatePresence>
-      {selectedProject && (
+      {project && (
         <motion.div
           key="project-modal-backdrop"
           initial={{ opacity: 0 }}
@@ -79,7 +87,7 @@ export function ProjectModal() {
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 md:p-6"
         >
           <motion.div
-            key={selectedProject.id}
+            key={project.id}
             role="dialog"
             aria-modal="true"
             aria-labelledby="project-modal-title"
@@ -93,20 +101,20 @@ export function ProjectModal() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-mono tracking-widest text-emerald-accent uppercase">
-                  {`${selectedProject.index} // ${selectedProject.category.toUpperCase()} · ${selectedProject.year}`}
+                  {`${project.index} // ${project.category.toUpperCase()} · ${project.year}`}
                 </p>
                 <h2
                   id="project-modal-title"
                   className="mt-2 text-2xl md:text-3xl font-semibold text-ink tracking-tight"
                 >
-                  {selectedProject.title}
+                  {project.title}
                 </h2>
               </div>
 
               <button
                 type="button"
                 onClick={closeModals}
-                aria-label="Cerrar modal de proyecto"
+                aria-label={t.projectModal.close}
                 className="p-2 rounded-lg text-ink-muted hover:text-ink hover:bg-white/5 transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -127,7 +135,7 @@ export function ProjectModal() {
                       <button
                         type="button"
                         onClick={handlePrevImage}
-                        aria-label="Imagen anterior"
+                        aria-label={t.controls.prev}
                         className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-graphite/75 border border-white/10 text-ink hover:border-emerald-accent/60 hover:text-emerald-soft transition-colors cursor-pointer backdrop-blur-sm"
                       >
                         <ChevronLeft className="w-4 h-4" />
@@ -136,7 +144,7 @@ export function ProjectModal() {
                       <button
                         type="button"
                         onClick={handleNextImage}
-                        aria-label="Imagen siguiente"
+                        aria-label={t.controls.next}
                         className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-full bg-graphite/75 border border-white/10 text-ink hover:border-emerald-accent/60 hover:text-emerald-soft transition-colors cursor-pointer backdrop-blur-sm"
                       >
                         <ChevronRight className="w-4 h-4" />
@@ -156,7 +164,7 @@ export function ProjectModal() {
                           key={image.src}
                           type="button"
                           onClick={() => setActiveImageIndex(idx)}
-                          aria-label={`Ver captura ${idx + 1}`}
+                          aria-label={`${idx + 1}`}
                           className={`h-1.5 rounded-full transition-all cursor-pointer ${
                             idx === safeImageIndex
                               ? 'w-5 bg-emerald-accent'
@@ -171,21 +179,19 @@ export function ProjectModal() {
             )}
 
             <p className="mt-5 text-sm md:text-base text-ink-muted leading-relaxed">
-              {selectedProject.fullDescription}
+              {project.fullDescription}
             </p>
 
-            {selectedProject.privacyNote && (
+            {project.privacyNote && (
               <div className="mt-4 text-xs text-ink-muted bg-white/[0.03] border border-white/10 rounded-lg px-3.5 py-2.5 flex items-start gap-2">
                 <Lock className="w-3.5 h-3.5 text-emerald-accent shrink-0 mt-0.5" />
-                <span className="leading-relaxed">
-                  {selectedProject.privacyNote}
-                </span>
+                <span className="leading-relaxed">{project.privacyNote}</span>
               </div>
             )}
 
-            {selectedProject.metrics.length > 0 && (
+            {project.metrics.length > 0 && (
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {selectedProject.metrics.map((metric) => (
+                {project.metrics.map((metric) => (
                   <div
                     key={metric.label}
                     className="bg-graphite/80 border border-white/5 rounded-lg p-3"
@@ -193,19 +199,21 @@ export function ProjectModal() {
                     <p className="text-lg font-semibold text-emerald-soft">
                       {metric.value}
                     </p>
-                    <p className="mt-0.5 text-xs text-ink-muted">{metric.label}</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {metric.label}
+                    </p>
                   </div>
                 ))}
               </div>
             )}
 
-            {selectedProject.architectureHighlights.length > 0 && (
+            {project.architectureHighlights.length > 0 && (
               <section className="mt-6">
                 <h3 className="text-xs font-mono tracking-[0.16em] uppercase text-ink-muted">
-                  Arquitectura &amp; Highlights
+                  {t.projectModal.architecture}
                 </h3>
                 <ul className="mt-3 space-y-2.5">
-                  {selectedProject.architectureHighlights.map((highlight) => (
+                  {project.architectureHighlights.map((highlight) => (
                     <li
                       key={highlight}
                       className="flex items-start gap-2.5 text-sm text-ink leading-relaxed"
@@ -218,13 +226,13 @@ export function ProjectModal() {
               </section>
             )}
 
-            {selectedProject.techStack.length > 0 && (
+            {project.techStack.length > 0 && (
               <section className="mt-6">
                 <h3 className="text-xs font-mono tracking-[0.16em] uppercase text-ink-muted">
-                  Tech Stack
+                  {t.projectModal.stack}
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {selectedProject.techStack.map((tech) => (
+                  {project.techStack.map((tech) => (
                     <span
                       key={tech}
                       className="px-2.5 py-1 text-xs rounded-md bg-white/5 text-ink border border-white/10"
@@ -237,7 +245,7 @@ export function ProjectModal() {
             )}
 
             <footer className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center gap-3">
-              {selectedProject.repos.map((repo) => (
+              {project.repos.map((repo) => (
                 <a
                   key={repo.url}
                   href={repo.url}
@@ -250,15 +258,15 @@ export function ProjectModal() {
                 </a>
               ))}
 
-              {selectedProject.demoUrl && (
+              {project.demoUrl && (
                 <a
-                  href={selectedProject.demoUrl}
+                  href={project.demoUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-accent text-graphite hover:bg-emerald-soft transition-colors"
                 >
                   <ExternalLink className="w-4 h-4" />
-                  <span>Ver página en vivo</span>
+                  <span>{t.projectModal.liveSite}</span>
                 </a>
               )}
             </footer>

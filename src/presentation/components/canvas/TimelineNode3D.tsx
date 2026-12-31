@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Milestone } from '../../../domain/entities/Milestone';
 import { soundService } from '../../../infrastructure/audio/soundService';
 import { THEME } from '../../../infrastructure/config/theme';
+import { useLanguage } from '../../../infrastructure/i18n/languageStore';
 import { useSceneState } from '../../hooks/useSceneState';
 
 interface TimelineNode3DProps {
@@ -35,6 +36,7 @@ export function TimelineNode3D({
 
   const [isHovered, setIsHovered] = useState(false);
   const { setHoveredId } = useSceneState();
+  const { t } = useLanguage();
 
   const isHighlighted = isActive || isHovered;
   const orderLabel = String(milestone.order).padStart(2, '0');
@@ -309,7 +311,7 @@ export function TimelineNode3D({
                     anchorX="center"
                     anchorY="middle"
                   >
-                    VER DETALLE →
+                    {t.cards3d.viewDetail}
                   </Text>
                 </group>
               </group>

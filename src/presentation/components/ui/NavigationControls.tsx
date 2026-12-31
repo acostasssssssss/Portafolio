@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useCallback, useEffect, useRef } from 'react';
 import { soundService } from '../../../infrastructure/audio/soundService';
+import { useLanguage } from '../../../infrastructure/i18n/languageStore';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState } from '../../hooks/useSceneState';
 
@@ -13,6 +14,7 @@ function formatCounter(value: number): string {
 
 export function NavigationControls() {
   const { projects, milestones } = usePortfolio();
+  const { t } = useLanguage();
   const {
     activeSection,
     activeGalleryIndex,
@@ -123,8 +125,8 @@ export function NavigationControls() {
   }
 
   const hintText = isGallery
-    ? 'SCROLL O FLECHAS · EXPLORA LOS PROYECTOS'
-    : 'SCROLL O FLECHAS · RECORRE LA LÍNEA DE TIEMPO';
+    ? t.controls.galleryHint
+    : t.controls.timelineHint;
 
   return (
     <div className="fixed bottom-0 inset-x-0 z-30 px-6 md:px-10 pb-6 pointer-events-none flex items-end justify-between gap-4">
@@ -133,7 +135,7 @@ export function NavigationControls() {
           {hintText}
         </p>
         <p className="sm:hidden text-[10px] tracking-[0.14em] uppercase text-ink-muted">
-          DESLIZA · EXPLORA
+          {t.controls.mobileHint}
         </p>
       </div>
 
@@ -156,7 +158,7 @@ export function NavigationControls() {
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/10 bg-surface/80 backdrop-blur-sm text-[11px] tracking-[0.14em] uppercase text-ink-muted hover:text-ink hover:border-emerald-accent/50 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>PREV</span>
+            <span>{t.controls.prev}</span>
           </button>
 
           <button
@@ -165,7 +167,7 @@ export function NavigationControls() {
             aria-label="Siguiente elemento"
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-white/10 bg-surface/80 backdrop-blur-sm text-[11px] tracking-[0.14em] uppercase text-ink-muted hover:text-ink hover:border-emerald-accent/50 transition-colors cursor-pointer"
           >
-            <span>NEXT</span>
+            <span>{t.controls.next}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

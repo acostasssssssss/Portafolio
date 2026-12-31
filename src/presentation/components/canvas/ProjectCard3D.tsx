@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Project } from '../../../domain/entities/Project';
 import { soundService } from '../../../infrastructure/audio/soundService';
 import { THEME } from '../../../infrastructure/config/theme';
+import { useLanguage } from '../../../infrastructure/i18n/languageStore';
 import { useSceneState } from '../../hooks/useSceneState';
 
 interface ProjectCard3DProps {
@@ -29,6 +30,7 @@ export function ProjectCard3D({
   const animatedRef = useRef<THREE.Group>(null);
   const [isHovered, setIsHovered] = useState(false);
   const { setHoveredId } = useSceneState();
+  const { t } = useLanguage();
 
   useEffect(() => {
     return () => {
@@ -160,7 +162,7 @@ export function ProjectCard3D({
           anchorX="right"
           anchorY="bottom"
         >
-          {isActive ? 'EXPLORAR →' : 'ENFOCAR →'}
+          {isActive ? t.cards3d.explore : t.cards3d.focus}
         </Text>
       </group>
     </group>

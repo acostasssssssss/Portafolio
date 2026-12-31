@@ -9,6 +9,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useLanguage } from '../../../infrastructure/i18n/languageStore';
 import { usePortfolio } from '../../hooks/usePortfolio';
 import { useSceneState } from '../../hooks/useSceneState';
 
@@ -112,6 +113,7 @@ function SpatialCard({ children, className = '' }: SpatialCardProps) {
 export function ContactOverlay() {
   const { profile } = usePortfolio();
   const { activeSection } = useSceneState();
+  const { t } = useLanguage();
 
   const [copied, setCopied] = useState(false);
   const copyTimeoutRef = useRef<number | null>(null);
@@ -171,13 +173,11 @@ export function ContactOverlay() {
                 </div>
 
                 <h1 className="text-2xl md:text-3xl font-semibold text-ink tracking-tight mt-3">
-                  Construyamos algo sólido
+                  {t.contact.title}
                 </h1>
 
                 <p className="text-sm text-ink-muted leading-relaxed mt-2">
-                  Disponible para oportunidades remotas en desarrollo Backend,
-                  Full-Stack y arquitectura de software. Respuesta rápida por
-                  correo o LinkedIn.
+                  {t.contact.subtitle}
                 </p>
 
                 {email && (
@@ -197,12 +197,14 @@ export function ContactOverlay() {
                       {copied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-soft" />
-                          <span className="text-emerald-soft">¡Copiado!</span>
+                          <span className="text-emerald-soft">
+                            {t.contact.copied}
+                          </span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5 text-ink-muted" />
-                          <span>Copiar</span>
+                          <span>{t.contact.copy}</span>
                         </>
                       )}
                     </button>
@@ -216,7 +218,7 @@ export function ContactOverlay() {
                   className="bg-emerald-accent text-graphite font-semibold hover:bg-emerald-soft px-4 py-2 rounded-lg text-xs inline-flex items-center gap-2 transition-colors"
                 >
                   <Mail className="w-3.5 h-3.5" />
-                  <span>Enviar correo</span>
+                  <span>{t.contact.sendEmail}</span>
                 </a>
 
                 <a
@@ -226,7 +228,7 @@ export function ContactOverlay() {
                   className="bg-white/5 hover:bg-white/10 text-ink border border-white/10 px-4 py-2 rounded-lg text-xs inline-flex items-center gap-2 transition-colors"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>Descargar CV</span>
+                  <span>{t.contact.downloadCv}</span>
                 </a>
               </div>
             </SpatialCard>
@@ -235,7 +237,7 @@ export function ContactOverlay() {
             <SpatialCard className="md:col-span-5 flex flex-col justify-between gap-4">
               <div>
                 <h2 className="text-xs font-mono tracking-[0.16em] uppercase text-emerald-accent">
-                  CANALES
+                  {t.contact.channels}
                 </h2>
 
                 <div className="space-y-2.5 mt-3">
@@ -255,7 +257,7 @@ export function ContactOverlay() {
                             LinkedIn
                           </p>
                           <p className="text-[11px] text-ink-muted truncate">
-                            Perfil profesional y experiencia
+                            {t.contact.linkedinSub}
                           </p>
                         </div>
                       </div>
@@ -277,7 +279,7 @@ export function ContactOverlay() {
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-ink">GitHub</p>
                           <p className="text-[11px] text-ink-muted truncate">
-                            @acostasssssssss · Repositorios
+                            {t.contact.githubSub}
                           </p>
                         </div>
                       </div>
@@ -294,7 +296,7 @@ export function ContactOverlay() {
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-3.5 h-3.5 text-emerald-accent shrink-0" />
-                  <span>Zona horaria: UTC-5 (Colombia)</span>
+                  <span>{t.contact.timezone}</span>
                 </div>
               </div>
             </SpatialCard>
